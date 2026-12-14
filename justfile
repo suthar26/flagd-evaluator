@@ -79,6 +79,11 @@ test-python-wasm: wasm-local
     cd python && uv sync --group dev --group wasm
     cd python && FLAGD_REQUIRE_WASM=1 .venv/bin/pytest tests/test_wasm_evaluator.py tests/test_golden_results.py tests/test_typed_golden.py tests/test_basic.py tests/test_flag_evaluation.py -v
 
+# Ruby: the native extension (not part of `test`: it needs Ruby and libclang).
+test-ruby:
+    cd ruby && bundle install
+    cd ruby && bundle exec rake
+
 # Lint: clippy (whole workspace), go vet (go, benchmarks/go, the conformance module), tsc.
 lint: js-deps
     cargo clippy --workspace --all-targets -- -D warnings

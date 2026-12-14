@@ -3,7 +3,7 @@
 flagd-evaluator is a Rust feature flag evaluation engine that replaces per-language JSON Logic implementations with a single core: one implementation, one test suite, the same behavior in every language. It ships as:
 
 - **WASM module** (`flagd_evaluator.wasm`): for Java ([Endive](https://github.com/bytecodealliance/endive)), Go ([wazero](https://wazero.io/)), .NET ([Wasmtime](https://github.com/bytecodealliance/wasmtime-dotnet)) and JavaScript (Node.js `WebAssembly`)
-- **Native bindings**: Python (PyO3)
+- **Native bindings**: Python (PyO3) and Ruby (magnus, its own Cargo workspace in `ruby/ext/flagd_evaluator`)
 - **Rust library**: `FlagEvaluator`, for Rust consumers
 
 The integration per language is chosen by benchmark (see [BENCHMARKS.md](BENCHMARKS.md)); Python uses native bindings because they beat WASM through wasmtime-py by a wide margin.
@@ -341,8 +341,9 @@ configuration, disabled flags included (reason `DISABLED`):
 | JS | `evaluateAll(context)` | `evaluate_by_index_batch_bin` (no compile cache) |
 | Python (WASM) | `evaluate_all(context)` | `evaluate_by_index_batch_bin` |
 | Python (native) | `evaluate_all(context)` | `FlagEvaluator::evaluate_by_index_batch_bin` |
+| Ruby (native) | `evaluate_all(context)` | `FlagEvaluator::evaluate_by_index_batch_bin` |
 
-The native binding cannot see the status word through the core's public API. It falls back to
+The native bindings cannot see the status word through the core's public API. They fall back to
 per-flag evaluation when any item is an `INVALID_CONTEXT` or `PARSE_ERROR` result, which gives the
 same results.
 
@@ -368,7 +369,7 @@ vacuously. The golden results hold the core's reasons: the core's own `FALLBACK`
 variant, so a golden `FALLBACK` with a variant is a rule's reason, which wrappers pass through. See
 `go/golden_results_test.go`, `java/.../GoldenResultsTest.java`, `dotnet/tests/.../GoldenResultsTests.cs`,
 `js/tests/golden-results.test.ts`, `python/tests/test_wasm_evaluator.py` and
-`python/tests/test_golden_results.py` (the native binding and the WASM wrapper); at the core level,
+`python/tests/test_golden_results.py` (the native binding and the WASM wrapper) and `ruby/test/golden_test.rb`; at the core level,
 `tests/binary_result_tests.rs` also covers malformed context JSON.
 
 #### Typed-evaluation golden fixture
@@ -585,7 +586,7 @@ contract uses for "no value, the caller's default applies".
 ## Wrapper API Contract
 
 This section is the normative reference for the public API of every binding (Go, Java, .NET,
-JavaScript, Python native and Python WASM). The words MUST, MUST NOT and MAY are used as in RFC 2119.
+JavaScript, Python native, Python WASM and Ruby). The words MUST, MUST NOT and MAY are used as in RFC 2119.
 It is checked by the golden results ([Golden results, per wrapper](#golden-results-per-wrapper)) and
 the typed-evaluation golden fixture ([#252](https://github.com/open-feature/flagd-evaluator/issues/252)).
 The core's own error codes and reasons are in [Results](#results). The OpenFeature sections cited
@@ -624,6 +625,7 @@ Every binding has:
 | .NET | `Evaluate{Boolean,String,Integer,Double,Object}` returning `EvaluationResult<T>` | `int` (32-bit) |
 | JavaScript | `evaluate{Boolean,String,Number,Object}` (the OpenFeature JS SDK has one number type) | n/a |
 | Python (native and WASM) | `evaluate_{boolean,string,integer,float,object}` returning a details dict | `int`, limited to the i64 range |
+| Ruby | `evaluate_{boolean,string,number,integer,float,object}` returning a details Hash; `number` is any JSON number, unconverted (the OpenFeature Ruby SDK has all six types) | `Integer`, limited to the i64 range |
 
 `evaluateFlag` stays because providers and the golden tests need the raw result.
 

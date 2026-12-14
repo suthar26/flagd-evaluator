@@ -1,0 +1,53 @@
+module FlagdEvaluator
+  type context = Hash[String | Symbol, untyped]
+
+  # All six keys are always present.
+  type result = {
+    value: untyped,
+    variant: String?,
+    reason: String,
+    error_code: String?,
+    error_message: String?,
+    flag_metadata: Hash[String, untyped]
+  }
+
+  type update_result = { success: bool, error: String?, changed_flags: Array[String] }
+
+  type targeting_result = { success: bool, result: untyped, error: String? }
+
+  def self.evaluate_targeting: (context targeting, context context) -> targeting_result
+
+  module Reason
+    STATIC: String
+    DEFAULT: String
+    TARGETING_MATCH: String
+    DISABLED: String
+    ERROR: String
+  end
+
+  class FlagEvaluator
+    def self.new: (?permissive: bool) -> instance
+
+    def update_state: (String config) -> update_result
+
+    def evaluate: (String flag_key, context context) -> result
+
+    def evaluate_all: (context context) -> Hash[String, result]
+
+    def evaluate_boolean: (String flag_key, context context, untyped default) -> result
+
+    def evaluate_string: (String flag_key, context context, untyped default) -> result
+
+    def evaluate_number: (String flag_key, context context, untyped default) -> result
+
+    def evaluate_integer: (String flag_key, context context, untyped default) -> result
+
+    def evaluate_float: (String flag_key, context context, untyped default) -> result
+
+    def evaluate_object: (String flag_key, context context, untyped default) -> result
+
+    def flag_set_metadata: () -> Hash[String, untyped]
+
+    def close: () -> nil
+  end
+end

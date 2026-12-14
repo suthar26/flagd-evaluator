@@ -1,6 +1,6 @@
 # flagd-evaluator
 
-A Rust engine that evaluates [flagd](https://flagd.dev) flag definitions (targeting rules, fractional rollouts, semver checks), with thin wrappers for Java, Go, .NET, JavaScript, Python and Rust.
+A Rust engine that evaluates [flagd](https://flagd.dev) flag definitions (targeting rules, fractional rollouts, semver checks), with thin wrappers for Java, Go, .NET, JavaScript, Python, Ruby and Rust.
 
 [![CI](https://github.com/open-feature/flagd-evaluator/actions/workflows/ci.yml/badge.svg)](https://github.com/open-feature/flagd-evaluator/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -50,6 +50,7 @@ It evaluates flag definitions like this one:
 | .NET | [Wasmtime](https://github.com/bytecodealliance/wasmtime-dotnet) | `0.1.0-alpha.0`, build from source | .NET 8 | pool, compile cache | [dotnet](dotnet/README.md) |
 | JavaScript | Node.js `WebAssembly` | private package | Node 22.12+ | one instance | [js](js/README.md) |
 | Python | PyO3 (native) | `0.1.0.dev0`, build from source | Python 3.10+ | native | [python](python/README.md) |
+| Ruby | magnus (native) | unreleased, build from source | Ruby 3.2+ | native | [ruby](ruby/README.md) |
 | Rust | native library | in-repo crate | Rust toolchain | in-process | [example](examples/evaluators_demo.rs) |
 
 Every wrapper follows the same pattern, shown here in pseudocode. The names differ per language (Java `evaluateFlag`, Go `EvaluateFlag`, .NET `EvaluateFlag`, JavaScript `evaluateFlag`, Python `evaluate`, Rust `evaluate_flag_ref`):
@@ -109,7 +110,7 @@ When the Rust code changes, copy the new module to the committed `flagd_evaluato
 - [PERFORMANCE.md](PERFORMANCE.md): evaluator vs the native JSON Logic implementation, per language (raw runs on [#61](https://github.com/open-feature/flagd-evaluator/issues/61))
 - [BENCHMARKS.md](BENCHMARKS.md): benchmark scenarios, method and how to run
 - [CONTRIBUTING.md](CONTRIBUTING.md), [docs/operators.md](docs/operators.md), [schemas/README.md](schemas/README.md)
-- Wrappers: [Java](java/README.md), [Go](go/README.md), [.NET](dotnet/README.md), [JavaScript](js/README.md), [Python](python/README.md)
+- Wrappers: [Java](java/README.md), [Go](go/README.md), [.NET](dotnet/README.md), [JavaScript](js/README.md), [Python](python/README.md), [Ruby](ruby/README.md)
 - External: [flag definitions](https://flagd.dev/reference/flag-definitions/), [custom operations](https://flagd.dev/reference/specifications/custom-operations/), [provider specification](https://github.com/open-feature/flagd/blob/main/docs/reference/specifications/providers.md), [JSON Logic](https://jsonlogic.com/)
 
 ## License
