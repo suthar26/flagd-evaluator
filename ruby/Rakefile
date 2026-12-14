@@ -1,0 +1,21 @@
+# frozen_string_literal: true
+
+require "fileutils"
+require "rake/testtask"
+require "rbconfig"
+
+desc "Build the native extension into lib/"
+task :compile do
+  build = File.expand_path("tmp/build", __dir__)
+  FileUtils.mkdir_p([build, File.expand_path("lib/flagd_evaluator", __dir__)])
+  Dir.chdir(build) do
+    ruby File.expand_path("ext/flagd_evaluator/extconf.rb", __dir__)
+    sh "make"
+  end
+  FileUtils.cp(File.join(build, "flagd_evaluator.#{RbConfig::CONFIG["DLEXT"]}"),
+               File.expand_path("lib/flagd_evaluator", __dir__))
+end
+
+Rake::TestTask.new(test: :compile) { |t| t.pattern = "test/**/*_test.rb" }
+
+task default: :test

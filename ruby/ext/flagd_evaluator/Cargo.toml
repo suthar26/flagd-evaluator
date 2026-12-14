@@ -1,0 +1,29 @@
+[package]
+name = "flagd-evaluator-rb"
+version = "0.1.0-alpha.0"
+edition = "2021"
+authors = ["OpenFeature Community"]
+description = "Ruby bindings for flagd-evaluator"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "flagd_evaluator"
+crate-type = ["cdylib"]
+
+[dependencies]
+flagd-evaluator = { path = "../../.." }
+magnus = "0.9"
+serde_json = "1.0"
+
+# Its own workspace: building the repository's workspace needs no Ruby, and the
+# root Cargo.lock (which pins the WASM build) is not affected.
+[workspace]
+
+# Panics unwind, so magnus turns them into a Ruby exception instead of aborting.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "unwind"
