@@ -18,4 +18,11 @@ end
 
 Rake::TestTask.new(test: :compile) { |t| t.pattern = "test/**/*_test.rb" }
 
+desc "Build the gem for this platform and Ruby version into pkg/"
+task gem: :compile do
+  mkdir_p "pkg"
+  sh "gem", "build", "--strict", "openfeature-flagd-evaluator.gemspec",
+     "--output", "pkg/openfeature-flagd-evaluator.gem"
+end
+
 task default: :test

@@ -303,6 +303,53 @@ jobs:
           source .venv/bin/activate
           FLAGD_REQUIRE_NATIVE=1 pytest tests/ -v --ignore=tests/test_wasm_evaluator.py
 
+  test-ruby:
+    name: Test Ruby Native Bindings (magnus)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The minimum and the newest version that magnus supports.
+        ruby-version: ['3.2', '4.0']
+    defaults:
+      run:
+        working-directory: ruby
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The golden results test runs over the flagd-testbed flag files; without
+          # the submodule it compares only the edge-case fixture.
+          submodules: true
+
+      - name: Install Rust (version from rust-toolchain.toml)
+        run: rustup toolchain install
+
+      # rb-sys generates the bindings to Ruby's C API with bindgen.
+      - name: Install libclang
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libclang-dev
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: ${{ matrix.ruby-version }}
+          working-directory: ruby
+          bundler-cache: true
+
+      # Its own Cargo workspace: the fmt and clippy jobs do not cover it.
+      - name: Check format and lints
+        run: |
+          cargo fmt --manifest-path ext/flagd_evaluator/Cargo.toml --check
+          cargo clippy --manifest-path ext/flagd_evaluator/Cargo.toml --locked --all-targets -- -D warnings
+
+      - name: Build and run tests
+        run: bundle exec rake
+
+      - name: Build the gem and use it outside of the checkout
+        run: |
+          bundle exec rake gem
+          gem install --local pkg/openfeature-flagd-evaluator.gem
+          cd "$RUNNER_TEMP"
+          ruby -e 'require "flagd_evaluator"; p FlagdEvaluator.evaluate_targeting({ "var" => "x" }, { x: 1 }).fetch(:result) == 1 || abort'
+
   test-python-wasm:
     name: Test Python WASM Evaluator
     needs: build-wasm
@@ -437,6 +484,7 @@ jobs:
       - test-js
       - test-dotnet
       - test-python-native
+      - test-ruby
       - test-python-wasm
       - test-java
     runs-on: ubuntu-latest

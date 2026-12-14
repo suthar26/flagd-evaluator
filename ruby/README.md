@@ -2,10 +2,10 @@
 
 Native Ruby bindings for flagd-evaluator, built with [magnus](https://github.com/matsadler/magnus). They
 follow the [wrapper API contract](../ARCHITECTURE.md#wrapper-api-contract) and do what the
-[Python bindings](../python/README.md) do. Not published as a gem yet: build from source.
+[Python bindings](../python/README.md) do. Not published as a gem yet: [build it](#build-and-test).
 
 ```ruby
-require_relative "lib/flagd_evaluator"
+require "flagd_evaluator"
 
 evaluator = FlagdEvaluator::FlagEvaluator.new # permissive: true accepts schema errors
 update = evaluator.update_state(File.read("flags.json")) # JSON or YAML
@@ -48,4 +48,9 @@ git submodule update --init testbed # for the full golden results
 cd ruby
 bundle install
 bundle exec rake                    # compiles the extension and runs the tests; also: just test-ruby
+bundle exec rake gem                # builds pkg/openfeature-flagd-evaluator.gem
+gem install pkg/openfeature-flagd-evaluator.gem
 ```
+
+The gem holds the compiled extension, so it installs without Rust, but only on the platform and the
+Ruby minor version (such as 3.4) it was built with.
