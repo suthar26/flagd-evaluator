@@ -7,8 +7,8 @@ scenarios, with exactly this flag config and these contexts, so numbers are comp
 - `evaluator` — this repo's flagd-evaluator wrapper for that language in stateful mode (production
   API path, i.e. the way a flagd provider would call it: pre-evaluated results, context-key
   filtering, binary results). Go, Java and .NET select it explicitly (Go `WithCompileCache(false)`,
-  .NET `UseCompileCache = false`, Java `FlagEvaluator.builder().compileCache(false)`); JS and Python
-  have only this mode.
+  .NET `UseCompileCache = false`, Java `FlagEvaluator.builder().compileCache(false)`); JS, Python
+  and Ruby have only this mode.
 - `evaluator-cache` — the same wrapper in compile-cache mode, the default in Go, Java and .NET.
 - `flagd-core` — the PUBLISHED flagd-core library for that language, latest release, used through its
   public API exactly as the flagd in-process provider uses it:
@@ -18,6 +18,7 @@ scenarios, with exactly this flag config and these contexts, so numbers are comp
   - .NET:   OpenFeature.Providers.Flagd.Core (2.0.3, NuGet)            [repo: ../dotnet-sdk-contrib/src/OpenFeature.Providers.Flagd.Core]
   - JS:     @openfeature/flagd-core (5.0.0, npm)                       [repo: ../js-sdk-contrib/libs/shared/flagd-core]
   - Rust:   no flagd-core library exists; Rust column shows the native evaluator only.
+  - Ruby:   no flagd-core library exists; the evaluator (native binding) only.
   (Repo paths assume sibling checkouts of the open-feature repositories next to this one. Use the latest
   released version from the registry and report it.)
 

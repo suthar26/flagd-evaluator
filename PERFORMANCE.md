@@ -173,6 +173,26 @@ The JS evaluator is one WASM instance (no pool). The M1 heap is V8 `heapUsed`; t
 
 Python's native (PyO3) evaluator is the default; the WASM evaluator is an informative extra column. Since `d398ed5`, **every Python row got slower, the native baseline included**: flagd-core U2–U5 are 18–21 % slower (3.39 → 4.09 µs on U2) and its L1 is 2.2 → 3.1 ms, the native evaluator U2–U5 are 12–26 % slower (U2 563 → 707 ns; round 1 726 ns, round 2 688 ns), and the WASM evaluator U2–U5 are 35–43 % slower (21.4 → 30.5 µs on U2). A roughly uniform slowdown that includes the code this repository does not change points at the machine or the Python 3.14.10 runtime for this run, not at a change in the PyO3 binding (such as #270 or #211). It was not re-checked on a quiet machine, so the absolute Python numbers should be read against the same-run flagd-core column.
 
+## Ruby
+
+**A separate run on another machine** (Apple M4 Pro, 2026-12-14, the branch that adds the Ruby binding at `1d4f359`): do not compare these numbers with the other sections. The other languages were measured again in the same run, so this table compares within itself. Go and Java are in compile-cache mode, their default.
+
+| Approach | U1 | U2 | U3 | U4 | U5 | U6 | U7 | M1 | L1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Ruby, native (magnus)** | **352 ns** | **896 ns** | **902 ns** | **771 ns** | **837 ns** | **1.14 M/s** | **1.11 M/s** | **23 MB** | **13.1 ms** |
+| Python, native (PyO3) | 196 ns | 703 ns | 698 ns | 648 ns | 685 ns | 1.38 M/s | 1.35 M/s | – | 13.1 ms |
+| Go (wazero) | 42 ns | 472 ns | 468 ns | 473 ns | 550 ns | 6.54 M/s | 3.4 M/s | – | 35.9 ms |
+| Java 25 (Redline, Panama) | 5 ns | 486 ns | 488 ns | 480 ns | 554 ns | 5.28 M/s | 2.29 M/s | – | 46.5 ms |
+| JS (Node 26) | 8 ns | 395 ns | 393 ns | 338 ns | 417 ns | n/a | n/a | – | 17.4 ms |
+| Rust (reference) | 121 ns | 495 ns | 4.46 µs | 565 ns | 577 ns | 7.56 M/s | 1.71 M/s | – | 12.9 ms |
+
+- **There is no native baseline:** no flagd-core is published for Ruby.
+- **Against Python native**, the same design, Ruby is 19–29 % slower on rules (U2–U5) and 1.8× on a static flag (U1). Ruby ran the typed methods, which always return six fields; the Python suite runs `evaluate`, which leaves out empty ones and does not check the type.
+- **The context size does not matter** (U2 and U3): only the keys the rule reads are converted.
+- **Threads add no throughput** (U6 and U7): the binding holds the GVL during a call, as the Python one holds the GIL.
+- **Conditions:** 14 cores, 48 GB, macOS 26.6.2, on battery and not idle (1-minute load 4–6), so this run does not meet the gate in [Method and conditions](#method-and-conditions). Ruby 3.4.2, Python 3.14.0, Go 1.26.0, OpenJDK 25.0.5, Node 26.3.0, rustc 1.100.1. .NET was not run.
+- **Settings:** Ruby is the mean of two rounds with the settings of `benchmarks/run-ruby.sh`, one before and one after the other languages; they differ by at most 1.6 %. The others ran one shortened round: Go `-benchtime 1s -count 3`, JMH 3×1 s warmup and 3×1 s measurement, JS `--time 1000`, Criterion with a 5 s measurement.
+
 ## Rust (reference)
 
 | Scenario | Value |
